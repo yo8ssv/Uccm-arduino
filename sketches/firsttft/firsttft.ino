@@ -93,17 +93,36 @@ String newTFOM = "";
 String currentTFOM = "";
 
 boolean dCurrentHold =  false;
-String newHold;
+String newHold = "";
 String currentHold = "";
 
 boolean dCurrentSurveyProgress = false;
-String newSurveyProgress;
+String newSurveyProgress = "";
 String currentSurveyProgress = "";
+
+boolean dDiagLoopPhase = false;
+String newDiagLoopPhase = "";
+String currentDiagLoopPhase = "";
+
+boolean dDiagLoopGPS = false;
+String newDiagLoopGPS = "";
+String currentDiagLoopGPS = "";
+
+boolean dDiagLoopFreq = false;
+String newDiagLoopFreq = "";
+String currentDiagLoopFreq = "";
+
+boolean dDiagLoopTemp = false;
+String newDiagLoopTemp = "";
+String currentDiagLoopTemp = "";
 
 TSPoint lastPressed;
 
 boolean buttonDown = false;
 boolean waitButtonUp = false;
+
+int buttonX;
+int buttonY;
 
 void sampleTouchScreen() {
 
@@ -119,6 +138,9 @@ void sampleTouchScreen() {
   pinMode(YP, OUTPUT);
   pinMode(YM, OUTPUT);
 
+  // Min Pressure
+  if (lastPressed.z < 250) lastPressed.z = 0;
+
   //  if (lastPressed.z != 0) {
   //    Serial.print("Point: ");
   //    Serial.print(lastPressed.x);
@@ -128,8 +150,6 @@ void sampleTouchScreen() {
   //    Serial.println(lastPressed.z);
   //  }
 
-  // Min Pressure
-  if (lastPressed.z < 250) lastPressed.z = 0;
 
   if (waitButtonUp) {
     if (lastPressed.z == 0) {
@@ -144,6 +164,41 @@ void sampleTouchScreen() {
   if (lastPressed.z != 0) {
     waitButtonUp = true;
     buttonDown = true;
+
+    if (lastPressed.x > 675)
+    {
+      buttonX = 0;
+    } else if (lastPressed.x < 435)
+    {
+      buttonX = 2;
+    }
+    else
+    {
+      buttonX = 1;
+    }
+
+    if (lastPressed.y > 652)
+    {
+      buttonY = 2;
+    } else if (lastPressed.y < 437)
+    {
+      buttonX = 0;
+    }
+    else
+    {
+      buttonX = 1;
+    }
+
+    Serial.print("Button Down:" );
+    Serial.print(lastPressed.x);
+    Serial.print(" ");
+    Serial.print(lastPressed.y);
+    Serial.print(" [");
+    Serial.print(buttonX);
+    Serial.print(",");
+    Serial.print(buttonY);
+    Serial.println("]");
+
   }
 }
 
@@ -202,6 +257,26 @@ void renderPage(int pageNumber) {
     tft.setCursor(100, 75);
     tft.println(currentDate);
 
+    String empty = "";
+
+    smartRewrite(tft, 2, WHITE, BLACK, 25, 155, empty, currentFFOM);
+    smartRewrite(tft, 2, WHITE, BLACK, 25, 173, empty, currentTFOM);
+    smartRewrite(tft, 2, WHITE, BLACK, 28, 205, empty, currentHold);
+    smartRewrite(tft, 2, WHITE, BLACK, 128, 205, empty, currentSurveyProgress);
+
+  } else if (pageNumber == 2) {
+
+    tft.setTextColor(WHITE);  tft.setTextSize(2);
+    tft.setCursor(20, 0);
+    tft.println("Symmetricom UCCM-P GPSDO");
+
+    String empty = "";
+
+    smartRewrite(tft, 2, WHITE, BLACK, 25, 40, empty, currentDiagLoopPhase);
+    smartRewrite(tft, 2, WHITE, BLACK, 25, 60, empty, currentDiagLoopGPS);
+    smartRewrite(tft, 2, WHITE, BLACK, 25, 80, empty, currentDiagLoopFreq);
+    smartRewrite(tft, 2, WHITE, BLACK, 25, 100, empty, currentDiagLoopTemp);
+
   } else
   {
     tft.setTextColor(YELLOW);  tft.setTextSize(4);
@@ -234,6 +309,8 @@ void relaySerial() {
     push((char)inByte);
   }
 }
+
+int touchCounter = 0;
 
 void loop(void) {
 
@@ -293,26 +370,34 @@ void loop(void) {
     }
 
     if (dCurrentHold) {
-      smartRewrite(tft, 2, WHITE, BLACK, 40, 205, currentHold, newHold);
+      smartRewrite(tft, 2, WHITE, BLACK, 28, 205, currentHold, newHold);
       currentHold = newHold;
       dCurrentHold = false;
     }
 
     if (dCurrentSurveyProgress) {
-      smartRewrite(tft, 2, WHITE, BLACK, 140, 205, currentSurveyProgress, newSurveyProgress);
+      smartRewrite(tft, 2, WHITE, BLACK, 128, 205, currentSurveyProgress, newSurveyProgress);
       currentSurveyProgress = newSurveyProgress;
       dCurrentSurveyProgress = false;
     }
   }
-  
+
   runUCCMCommands();
 
-  //  sampleTouchScreen();
+  touchCounter++;
+  if (touchCounter > 10) touchCounter = 0;
+  if (touchCounter == 0) sampleTouchScreen();
 
   if (currentPage == 0) {
     if (buttonDown) {
-      currentPage = 1;
-      renderPage(currentPage);
+      if ((buttonX == 2) && (buttonY == 2)) {
+        currentPage = 1;
+        renderPage(currentPage);
+      } else if ((buttonX == 0) && (buttonY == 1)) {
+        currentPage = 2;
+        renderPage(currentPage);
+      }
+
       buttonDown = false; // Consumed
     }
   }

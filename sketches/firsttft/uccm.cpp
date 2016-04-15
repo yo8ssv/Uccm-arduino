@@ -16,6 +16,22 @@ extern boolean dCurrentSurveyProgress;
 extern String newSurveyProgress;
 extern String currentSurveyProgress;
 
+extern boolean dDiagLoopPhase;
+extern String newDiagLoopPhase;
+extern String currentDiagLoopPhase;
+
+extern boolean dDiagLoopGPS;
+extern String newDiagLoopGPS;
+extern String currentDiagLoopGPS;
+
+extern boolean dDiagLoopFreq;
+extern String newDiagLoopFreq;
+extern String currentDiagLoopFreq;
+
+extern boolean dDiagLoopTemp;
+extern String newDiagLoopTemp;
+extern String currentDiagLoopTemp;
+
 bool atPrompt = false;
 
 int promptPhase = 0;
@@ -219,23 +235,26 @@ void runUCCMCommands() {
       case 3:
         sendCommand(":GPS:POS:SURV:PROG?");
         break;
+      case 4:
+        sendCommand("DIAG:LOOP?");
+        break;
     }
   }
 
   if (currentCommandState == COMPLETED) {
     
         // Dump Buffer
-        Serial.println();
-        Serial.print("Buffer: ");
-        for (int i = 0; i < bufferLength(); i++) {
-          char c = getBufferChar(i);
-          if (c == 10) Serial.print("[LF]");
-          else if (c == 13) Serial.print("[CR]");
-          else Serial.print(c);
-        }
-        Serial.println();
-        Serial.print("Lines: ");        
-        Serial.println(getNumLines());
+    //    Serial.println();
+    //    Serial.print("Buffer: ");
+    //    for (int i = 0; i < bufferLength(); i++) {
+    //      char c = getBufferChar(i);
+    //      if (c == 10) Serial.print("[LF]");
+    //      else if (c == 13) Serial.print("[CR]");
+    //      else Serial.print(c);
+    //    }
+    //    Serial.println();
+    //    Serial.print("Lines: ");
+    //    Serial.println(getNumLines());
 
     if ((currentCommand == 0) && (getNumLines() == 3)) {
       // Buffer: SYNC:TFOM?[CR][LF]10-100 ns[CR][LF]Command Complete[CR][LF]UCCM-P >
@@ -265,6 +284,28 @@ void runUCCMCommands() {
       extractLine(1, newSurveyProgress);
       newSurveyProgress += "%";
     }
+    else if ((currentCommand == 4) && (getNumLines() == 16)) {
+
+      dDiagLoopFreq = true;
+      newDiagLoopFreq = "";
+      extractLine(11, newDiagLoopFreq);
+
+      dDiagLoopPhase = true;
+      newDiagLoopPhase = "";
+      extractLine(12, newDiagLoopPhase);
+
+      dDiagLoopGPS = true;
+      newDiagLoopGPS = "";
+      extractLine(13, newDiagLoopGPS);
+
+      dDiagLoopTemp = true;
+      newDiagLoopTemp = "";
+      extractLine(14, newDiagLoopTemp);
+
+      Serial.println();
+      Serial.print("Extracted Phase: ");
+      Serial.println(newDiagLoopPhase);
+    }
 
 
     lastCommandSent = millis();
@@ -277,7 +318,7 @@ void runUCCMCommands() {
 
       // Advance to next command
       currentCommand++;
-      if (currentCommand > 3) currentCommand = 0;
+      if (currentCommand > 4) currentCommand = 0;
 
       currentCommandState = IDLE;
     }
