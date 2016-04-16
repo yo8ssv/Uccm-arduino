@@ -100,21 +100,21 @@ boolean dCurrentSurveyProgress = false;
 String newSurveyProgress = "";
 String currentSurveyProgress = "";
 
+boolean dDiagLoopFreq = false;
+String newDiagLoopFreq = "";
+String currentDiagLoopFreq = "freq cor  = -?.??????e-??";
+
 boolean dDiagLoopPhase = false;
 String newDiagLoopPhase = "";
-String currentDiagLoopPhase = "";
+String currentDiagLoopPhase = "phase cor = -?.??????e-??";
 
 boolean dDiagLoopGPS = false;
 String newDiagLoopGPS = "";
-String currentDiagLoopGPS = "";
-
-boolean dDiagLoopFreq = false;
-String newDiagLoopFreq = "";
-String currentDiagLoopFreq = "";
+String currentDiagLoopGPS = "gps phase = ?.??????e-??";
 
 boolean dDiagLoopTemp = false;
 String newDiagLoopTemp = "";
-String currentDiagLoopTemp = "";
+String currentDiagLoopTemp = "temp cor  = -?.??????e-??";
 
 TSPoint lastPressed;
 
@@ -182,11 +182,11 @@ void sampleTouchScreen() {
       buttonY = 2;
     } else if (lastPressed.y < 437)
     {
-      buttonX = 0;
+      buttonY = 0;
     }
     else
     {
-      buttonX = 1;
+      buttonY = 1;
     }
 
     Serial.print("Button Down:" );
@@ -228,7 +228,7 @@ void renderPage(int pageNumber) {
 
   tft.fillScreen(BLACK);
 
-  if (pageNumber == 1) {
+  if ((pageNumber == 1) || (pageNumber == 2)) {
     tft.setTextColor(WHITE);  tft.setTextSize(2);
     tft.setCursor(20, 0);
     tft.println("Symmetricom UCCM-P GPSDO");
@@ -240,7 +240,9 @@ void renderPage(int pageNumber) {
     tft.setTextColor(YELLOW);  tft.setTextSize(2);
     tft.setCursor(280, 31);
     tft.println(currentTimeType);
+  }
 
+  if (pageNumber == 1) {
     tft.setTextColor(GREEN);  tft.setTextSize(2);
     tft.setCursor(10, 105);
     tft.println(currentPosition);
@@ -259,8 +261,8 @@ void renderPage(int pageNumber) {
 
     String empty = "";
 
-    smartRewrite(tft, 2, WHITE, BLACK, 25, 155, empty, currentFFOM);
-    smartRewrite(tft, 2, WHITE, BLACK, 25, 173, empty, currentTFOM);
+    smartRewrite(tft, 2, WHITE, BLACK, 12, 155, empty, currentFFOM);
+    smartRewrite(tft, 2, WHITE, BLACK, 12, 173, empty, currentTFOM);
     smartRewrite(tft, 2, WHITE, BLACK, 28, 205, empty, currentHold);
     smartRewrite(tft, 2, WHITE, BLACK, 128, 205, empty, currentSurveyProgress);
 
@@ -272,14 +274,18 @@ void renderPage(int pageNumber) {
 
     String empty = "";
 
-    smartRewrite(tft, 2, WHITE, BLACK, 25, 40, empty, currentDiagLoopPhase);
-    smartRewrite(tft, 2, WHITE, BLACK, 25, 60, empty, currentDiagLoopGPS);
-    smartRewrite(tft, 2, WHITE, BLACK, 25, 80, empty, currentDiagLoopFreq);
-    smartRewrite(tft, 2, WHITE, BLACK, 25, 100, empty, currentDiagLoopTemp);
+    smartRewrite(tft, 2, WHITE, BLACK, 12, 80, empty, currentDiagLoopFreq);
+    smartRewrite(tft, 2, WHITE, BLACK, 12, 100, empty, currentDiagLoopPhase);
+    smartRewrite(tft, 2, WHITE, BLACK, 12, 120, empty, currentDiagLoopGPS);
+    smartRewrite(tft, 2, WHITE, BLACK, 12, 140, empty, currentDiagLoopTemp);
 
   } else
   {
     tft.setTextColor(YELLOW);  tft.setTextSize(4);
+    tft.setCursor(0, 15);
+    tft.print("Main");
+    tft.setCursor(115, 15);
+    tft.print("Diag");
     tft.setCursor(222, 194);
     tft.print("Back");
 
@@ -317,7 +323,7 @@ void loop(void) {
   // Send to and from Serial and UCCM
   relaySerial();
 
-  if (currentPage == 1) {
+  if ((currentPage == 1) || (currentPage == 2)) {
 
     if (dCurrentTime) {
       smartRewrite(tft, 5, YELLOW, BLACK, 40, 31, currentTime, newTime);
@@ -330,6 +336,10 @@ void loop(void) {
       currentTimeType = newTimeType;
       dCurrentTimeType = false;
     }
+  }
+
+  if (currentPage == 1) {
+
 
     if (dCurrentDate) {
       smartRewrite(tft, 2, YELLOW, BLACK, 100, 75, currentDate, newDate);
@@ -358,13 +368,13 @@ void loop(void) {
     }
 
     if (dCurrentFFOM) {
-      smartRewrite(tft, 2, WHITE, BLACK, 25, 155, currentFFOM, newFFOM);
+      smartRewrite(tft, 2, WHITE, BLACK, 12, 155, currentFFOM, newFFOM);
       currentFFOM = newFFOM;
       dCurrentFFOM = false;
     }
 
     if (dCurrentTFOM) {
-      smartRewrite(tft, 2, WHITE, BLACK, 25, 173, currentTFOM, newTFOM);
+      smartRewrite(tft, 2, WHITE, BLACK, 12, 173, currentTFOM, newTFOM);
       currentTFOM = newTFOM;
       dCurrentTFOM = false;
     }
@@ -382,6 +392,31 @@ void loop(void) {
     }
   }
 
+
+  if (currentPage == 2) {
+
+    if (dDiagLoopFreq) {
+      smartRewrite(tft, 2, WHITE, BLACK, 12, 80, currentDiagLoopFreq, newDiagLoopFreq);
+      currentDiagLoopFreq = newDiagLoopFreq;
+      dDiagLoopFreq = false;
+    }
+    if (dDiagLoopPhase) {
+      smartRewrite(tft, 2, WHITE, BLACK, 12, 100, currentDiagLoopPhase, newDiagLoopPhase);
+      currentDiagLoopPhase = newDiagLoopPhase;
+      dDiagLoopPhase = false;
+    }
+    if (dDiagLoopGPS) {
+      smartRewrite(tft, 2, WHITE, BLACK, 12, 120, currentDiagLoopGPS, newDiagLoopGPS);
+      currentDiagLoopGPS = newDiagLoopGPS;
+      dDiagLoopGPS = false;
+    }
+    if (dDiagLoopTemp) {
+      smartRewrite(tft, 2, WHITE, BLACK, 12, 140, currentDiagLoopTemp, newDiagLoopTemp);
+      currentDiagLoopTemp = newDiagLoopTemp;
+      dDiagLoopTemp = false;
+    }
+  }
+
   runUCCMCommands();
 
   touchCounter++;
@@ -390,18 +425,25 @@ void loop(void) {
 
   if (currentPage == 0) {
     if (buttonDown) {
-      if ((buttonX == 2) && (buttonY == 2)) {
+      if ((buttonX == 0) && (buttonY == 0)) {
+        // to Main
         currentPage = 1;
         renderPage(currentPage);
-      } else if ((buttonX == 0) && (buttonY == 1)) {
+      } else if ((buttonX == 1) && (buttonY == 0)) {
+        // to Diag
         currentPage = 2;
+        renderPage(currentPage);
+      }
+      else if ((buttonX == 2) && (buttonY == 2)) {
+        // Back Button
+        currentPage = 1;
         renderPage(currentPage);
       }
 
       buttonDown = false; // Consumed
     }
   }
-  else if (currentPage == 1) {
+  else if ((currentPage == 1) || (currentPage == 2)) {
     if (buttonDown) {
       currentPage = 0;
       renderPage(currentPage);
