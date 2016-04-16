@@ -268,11 +268,12 @@ void renderPage(int pageNumber) {
 
   } else if (pageNumber == 2) {
 
-    tft.setTextColor(WHITE);  tft.setTextSize(2);
-    tft.setCursor(20, 0);
-    tft.println("Symmetricom UCCM-P GPSDO");
-
     String empty = "";
+
+    String title="Symmetricom UCCM-P GPSDO";
+    smartRewrite(tft, 2, WHITE, BLACK, 20, 0, empty, title);
+    String pageSubtitle="Diagnostic Loop";
+    smartRewrite(tft, 2, BLUE, BLACK, 70, 180, empty, pageSubtitle);
 
     smartRewrite(tft, 2, WHITE, BLACK, 12, 80, empty, currentDiagLoopFreq);
     smartRewrite(tft, 2, WHITE, BLACK, 12, 100, empty, currentDiagLoopPhase);
