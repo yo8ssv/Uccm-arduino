@@ -32,6 +32,10 @@ extern boolean dDiagLoopTemp;
 extern String newDiagLoopTemp;
 extern String currentDiagLoopTemp;
 
+extern boolean dUCCMPosition;
+extern String newUCCMPosition;
+extern String currentUCCMPosition;
+
 bool atPrompt = false;
 
 int promptPhase = 0;
@@ -168,7 +172,18 @@ void sendCommand(const char* s) {
   lastCommandTransition = millis();
   clearBuffer();
   Serial3.println(commandToSend);
+  Serial.print("Sending: '");
+  Serial.print(commandToSend);
+  Serial.println("'");
+
 }
+
+boolean isIdle() {
+  return currentCommandState == IDLE;
+}
+
+
+
 
 boolean commandCompleted() {
   if (currentCommandState == IDLE) return false;
@@ -215,12 +230,13 @@ boolean commandCompleted() {
 
 int currentCommand = 0;
 unsigned long lastCommandSent;
+boolean queuedCommandWaiting = false;
 
 void runUCCMCommands() {
 
   commandCompleted();
 
-  if (currentCommandState == IDLE) {
+  if ((currentCommandState == IDLE) && (!queuedCommandWaiting)) {
     lastCommandSent = millis();
     switch (currentCommand) {
       case 0:
@@ -238,12 +254,18 @@ void runUCCMCommands() {
       case 4:
         sendCommand("DIAG:LOOP?");
         break;
+      case 5:
+        sendCommand("GPS:POS?");
+        break;
     }
   }
 
   if (currentCommandState == COMPLETED) {
-    
-        // Dump Buffer
+
+    // If not our command then dont process any further
+    if (queuedCommandWaiting) return;
+
+    // Dump Buffer
     //    Serial.println();
     //    Serial.print("Buffer: ");
     //    for (int i = 0; i < bufferLength(); i++) {
@@ -272,10 +294,10 @@ void runUCCMCommands() {
       newHold = "";
       extractLine(1, newHold);
       if (newHold == "0") {
-        newHold="Hold";
+        newHold = "Hold";
       } else
       {
-        newHold="Survey";
+        newHold = "Survey";
       }
     }
     else if ((currentCommand == 3) && (getNumLines() == 3)) {
@@ -306,23 +328,63 @@ void runUCCMCommands() {
       Serial.print("Extracted Phase: ");
       Serial.println(newDiagLoopPhase);
     }
+    else if ((currentCommand == 5) && (getNumLines() == 3)) {
+      newUCCMPosition = "";
+      extractLine(1, newUCCMPosition);
+      dUCCMPosition = !currentUCCMPosition.equals(newUCCMPosition);
+    }
 
+    // Advance to next command
+    currentCommand++;
+    if (currentCommand > 5) currentCommand = 0;
 
     lastCommandSent = millis();
-    currentCommandState = DELAY;
+    currentCommandState = queuedCommandWaiting ? IDLE : DELAY;
   }
 
   if (currentCommandState == DELAY) {
     unsigned long now = millis();
     if ((now - lastCommandSent) >= 1000) {
 
-      // Advance to next command
-      currentCommand++;
-      if (currentCommand > 4) currentCommand = 0;
-
       currentCommandState = IDLE;
     }
   }
+}
+
+const char* queuedCommand;
+
+void issueCommand(const char* s) {
+  // We have been given a command to execute and have to fit it in with the pending cycle...
+  queuedCommand = s;
+  queuedCommandWaiting = true;
+
+  Serial.println("Wait Idle");
+
+  // Wait until we are idle again...
+  while (!isIdle()) {
+    relayUCCMSerial();
+    runUCCMCommands();
+  }
+
+  Serial.println();
+  Serial.print("Queued Command: ");
+  Serial.println(queuedCommand);
+
+  sendCommand(queuedCommand);
+
+  Serial.println("Wait Idle2");
+
+  // Wait until we are done...
+  while ((currentCommandState != COMPLETED) && (currentCommandState != IDLE)) {
+    relayUCCMSerial();
+    runUCCMCommands();
+  }
+  Serial.println("Wait Idle3");
+
+  // Let other commands continue
+  queuedCommandWaiting = false;
+
+  currentCommandState = IDLE;
 
 }
 

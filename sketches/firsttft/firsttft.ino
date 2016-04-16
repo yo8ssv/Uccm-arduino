@@ -11,6 +11,8 @@
 #include "nmea.h"
 #include "uccm.h"
 
+#include <EEPROM.h>
+
 #define LCD_RD A0 // LCD Read goes to Analog 0
 #define LCD_WR A1 // LCD Write goes to Analog 1
 #define LCD_CD A2 // Command/Data goes to Analog 2
@@ -116,6 +118,12 @@ boolean dDiagLoopTemp = false;
 String newDiagLoopTemp = "";
 String currentDiagLoopTemp = "temp cor  = -?.??????e-??";
 
+boolean dUCCMPosition = false;
+String newUCCMPosition = "";
+String currentUCCMPosition = "?,+??,+??,+?.?????E+??,?,+?,+??,+?.?????E+??,+?.?????E+??";
+
+String savedUCCMPosition;
+
 TSPoint lastPressed;
 
 boolean buttonDown = false;
@@ -202,14 +210,62 @@ void sampleTouchScreen() {
   }
 }
 
+void restoreFromEEPROM() {
+
+  // Check EEPROM Initialised
+  byte value1 = EEPROM.read(0);   // X
+  byte value2 = EEPROM.read(1);   // Y
+  byte value3 = EEPROM.read(2);   // Z
+  byte value4 = EEPROM.read(3);   // Z
+  byte value5 = EEPROM.read(4);   // Y
+
+  bool initialised = true;
+  if (value1 != 'X') initialised = false;
+  if (value2 != 'Y') initialised = false;
+  if (value3 != 'Z') initialised = false;
+  if (value4 != 'Z') initialised = false;
+  if (value5 != 'Y') initialised = false;
+
+  if (!initialised) {
+
+    // Init EEPROM for first time    
+    savedUCCMPosition = "Unknown Lat            Unknown Long          Unknown Alt ";
+    int addr = 100;
+    for (int i = 0; i < savedUCCMPosition.length(); i++)
+      EEPROM.put(addr++, savedUCCMPosition.charAt(i));
+
+    // Now write magic number at front
+    addr = 0;
+    String magic = "XYZZY";
+    for (int i = 0; i < magic.length(); i++)
+      EEPROM.put(addr++, magic.charAt(i));
+  } else
+  {
+    //Serial.println("EEPROM looks OK");
+
+    savedUCCMPosition = "";
+    int addr = 100;
+    for (int i = 0; i < 57; i++) {
+      byte c = EEPROM.read(addr++);
+      savedUCCMPosition += (char)c;
+    }
+    // Serial.println("Restored:");
+    // Serial.println(savedUCCMPosition);
+  }  
+}
+
+
 unsigned long start;
 int phase;
 
 void setup(void) {
 
+
   Serial.begin(57600);  // USB
   Serial2.begin(9600);  // GPS RX
   Serial3.begin(57600); // UCCM
+
+  restoreFromEEPROM();
 
   tft.reset();
   uint16_t id = tft.readID();
@@ -270,15 +326,69 @@ void renderPage(int pageNumber) {
 
     String empty = "";
 
-    String title="Symmetricom UCCM-P GPSDO";
+    String title = "Symmetricom UCCM-P GPSDO";
     smartRewrite(tft, 2, WHITE, BLACK, 20, 0, empty, title);
-    String pageSubtitle="Diagnostic Loop";
+    String pageSubtitle = "Diagnostic Loop";
     smartRewrite(tft, 2, BLUE, BLACK, 70, 180, empty, pageSubtitle);
 
     smartRewrite(tft, 2, WHITE, BLACK, 12, 80, empty, currentDiagLoopFreq);
     smartRewrite(tft, 2, WHITE, BLACK, 12, 100, empty, currentDiagLoopPhase);
     smartRewrite(tft, 2, WHITE, BLACK, 12, 120, empty, currentDiagLoopGPS);
     smartRewrite(tft, 2, WHITE, BLACK, 12, 140, empty, currentDiagLoopTemp);
+
+  } else if (pageNumber == 3) {
+
+    String empty = "";
+
+    String title = "Symmetricom UCCM-P GPSDO";
+    smartRewrite(tft, 2, WHITE, BLACK, 20, 0, empty, title);
+    String pageSubtitle = "GPS Hold Position";
+    smartRewrite(tft, 2, BLUE, BLACK, 70, 18, empty, pageSubtitle);
+
+    // If an update is pending then do it to save a refresh
+    if (dUCCMPosition) {
+      currentUCCMPosition = newUCCMPosition;
+      dUCCMPosition = false;
+    }
+
+    {
+      // Current Position is too long to fit on one line so split it up
+      String line1 = currentUCCMPosition.substring(0, 21);
+      String line2 = currentUCCMPosition.substring(23, 44);
+      String line3 = currentUCCMPosition.substring(45);
+
+      tft.fillRect(20, 50, 260, (16 + 2) * 3, BLACK);
+      smartRewrite(tft, 2, YELLOW, BLACK, 20, 50, empty, line1);
+      smartRewrite(tft, 2, YELLOW, BLACK, 20, 68, empty, line2);
+      smartRewrite(tft, 2, YELLOW, BLACK, 20, 86, empty, line3);
+    }
+
+    {
+      // Current Position is too long to fit on one line so split it up
+      String line1 = savedUCCMPosition.substring(0, 21);
+      String line2 = savedUCCMPosition.substring(23, 44);
+      String line3 = savedUCCMPosition.substring(45);
+
+      tft.fillRect(20, 130, 260, (16 + 2) * 3, BLACK);
+      smartRewrite(tft, 2, YELLOW, BLACK, 20, 130, empty, line1);
+      smartRewrite(tft, 2, YELLOW, BLACK, 20, 148, empty, line2);
+      smartRewrite(tft, 2, YELLOW, BLACK, 20, 166, empty, line3);
+    }
+
+    // Mini Menu at Bottom
+
+    tft.setTextColor(YELLOW);  tft.setTextSize(4);
+    tft.setCursor(0, 206);
+    tft.print("Load");
+    tft.setCursor(115, 206);
+    tft.print("Save");
+    tft.setCursor(222, 206);
+    tft.print("Srvy");
+
+    tft.drawFastVLine(105, 202, 38, WHITE);
+    tft.drawFastVLine(215, 202, 38, WHITE);
+    tft.drawFastHLine(0, 202, 320, WHITE);
+
 
   } else
   {
@@ -287,6 +397,9 @@ void renderPage(int pageNumber) {
     tft.print("Main");
     tft.setCursor(115, 15);
     tft.print("Diag");
+    tft.setCursor(222, 15);
+    tft.print("Hold");
+
     tft.setCursor(222, 194);
     tft.print("Back");
 
@@ -418,6 +531,28 @@ void loop(void) {
     }
   }
 
+  if (currentPage == 3) {
+
+    if (dUCCMPosition) {
+      // Current Position is too long to fit on one line so split it up
+
+      String empty = "";
+
+      String line1 = currentUCCMPosition.substring(0, 21);
+      String line2 = currentUCCMPosition.substring(23, 44);
+      String line3 = currentUCCMPosition.substring(45);
+
+      tft.fillRect(20, 50, 260, (16 + 2) * 3, BLACK);
+      smartRewrite(tft, 2, YELLOW, BLACK, 20, 50, empty, line1);
+      smartRewrite(tft, 2, YELLOW, BLACK, 20, 68, empty, line2);
+      smartRewrite(tft, 2, YELLOW, BLACK, 20, 86, empty, line3);
+
+      currentUCCMPosition = newUCCMPosition;
+      dUCCMPosition = false;
+    }
+  }
+
+
   runUCCMCommands();
 
   touchCounter++;
@@ -434,6 +569,10 @@ void loop(void) {
         // to Diag
         currentPage = 2;
         renderPage(currentPage);
+      } else if ((buttonX == 2) && (buttonY == 0)) {
+        // to HOLD
+        currentPage = 3;
+        renderPage(currentPage);
       }
       else if ((buttonX == 2) && (buttonY == 2)) {
         // Back Button
@@ -441,6 +580,39 @@ void loop(void) {
         renderPage(currentPage);
       }
 
+      buttonDown = false; // Consumed
+    }
+  }
+
+  else if (currentPage == 3) {
+    if (buttonDown) {
+      if ((buttonX == 0) && (buttonY == 2)) {
+        // Load
+        
+        String command = "GPS:POS ";
+        command += savedUCCMPosition;
+        issueCommand(command.c_str());
+        
+        renderPage(currentPage);        
+        
+      } else if ((buttonX == 1) && (buttonY == 2)) {
+        // Save
+        savedUCCMPosition = currentUCCMPosition;
+        int addr = 100;
+        for (int i = 0; i < savedUCCMPosition.length(); i++)
+          EEPROM.put(addr++, savedUCCMPosition.charAt(i));                 
+        renderPage(currentPage);        
+      } else if ((buttonX == 2) && (buttonY == 2)) {
+        // Survey
+        String command = ":GPS:POS:SURV ONCE\r\n";
+        issueCommand(command.c_str());       
+        renderPage(currentPage);        
+        
+      } else
+      {
+        currentPage = 1;
+        renderPage(currentPage);        
+      }
       buttonDown = false; // Consumed
     }
   }
