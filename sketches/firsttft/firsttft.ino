@@ -264,6 +264,7 @@ void setup(void) {
   Serial.begin(57600);  // USB
   Serial2.begin(9600);  // GPS RX
   Serial3.begin(57600); // UCCM
+  Serial1.begin(9600);  // RPi
 
   restoreFromEEPROM();
 

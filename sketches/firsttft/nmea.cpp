@@ -38,7 +38,7 @@ void calcLocator(String &dst, double lat, double lon) {
   a2 = (int)(remainder);
   remainder = remainder - (double)a2;
   a3 = (int)(24.0 * remainder);
-  
+
   dst = (char)((char)o1 + 'A');
   dst += (char)((char)a1 + 'A');
   dst += (char)((char)o2 + '0');
@@ -116,49 +116,49 @@ void process() {
 
     if (messageType == GPGSV) {
 
-//      Serial.print("GPGSV: ");
-//      Serial.write(buffer[9]);
-//      Serial.print(" of ");
-//      Serial.write(buffer[7]);
-//      Serial.print(", #Vis: ");
-//      Serial.write(buffer[11]);
-//      Serial.write(buffer[12]);
-//      Serial.print(", SVNs: ");
-//      int offset = 14;
-//      for (int i = 0; i < 4 ; i++)
-//      {
-//        Serial.write(buffer[offset++]);
-//        Serial.write(buffer[offset++]);
-//        offset++;
-//
-//        Serial.print("(");
-//
-//        Serial.write(buffer[offset++]);
-//        Serial.write(buffer[offset++]);
-//        offset++;
-//
-//        Serial.print(",");
-//
-//        Serial.write(buffer[offset++]);
-//        Serial.write(buffer[offset++]);
-//        Serial.write(buffer[offset++]);
-//        offset++;
-//
-//        Serial.print(",");
-//
-//        Serial.write(buffer[offset++]);
-//        Serial.write(buffer[offset++]);
-//
-//        Serial.print(")");
-//
-//        if (buffer[offset] != ',') break;
-//
-//        offset++;
-//
-//        Serial.print(" ");
-//
-//      }
-//      Serial.println();
+      //      Serial.print("GPGSV: ");
+      //      Serial.write(buffer[9]);
+      //      Serial.print(" of ");
+      //      Serial.write(buffer[7]);
+      //      Serial.print(", #Vis: ");
+      //      Serial.write(buffer[11]);
+      //      Serial.write(buffer[12]);
+      //      Serial.print(", SVNs: ");
+      //      int offset = 14;
+      //      for (int i = 0; i < 4 ; i++)
+      //      {
+      //        Serial.write(buffer[offset++]);
+      //        Serial.write(buffer[offset++]);
+      //        offset++;
+      //
+      //        Serial.print("(");
+      //
+      //        Serial.write(buffer[offset++]);
+      //        Serial.write(buffer[offset++]);
+      //        offset++;
+      //
+      //        Serial.print(",");
+      //
+      //        Serial.write(buffer[offset++]);
+      //        Serial.write(buffer[offset++]);
+      //        Serial.write(buffer[offset++]);
+      //        offset++;
+      //
+      //        Serial.print(",");
+      //
+      //        Serial.write(buffer[offset++]);
+      //        Serial.write(buffer[offset++]);
+      //
+      //        Serial.print(")");
+      //
+      //        if (buffer[offset] != ',') break;
+      //
+      //        offset++;
+      //
+      //        Serial.print(" ");
+      //
+      //      }
+      //      Serial.println();
     }
 
 
@@ -168,55 +168,55 @@ void process() {
 
     if (messageType == GPGGA) {
 
-//      Serial.print("GPGGA: ");
-//      Serial.write(buffer[24]);     // N or S
-//      Serial.print(" ");
-//      Serial.write(buffer[14]);     // 00 to 90
-//      Serial.write(buffer[15]);
-//      Serial.print(" ");
-//      Serial.write(buffer[16]);   // M
-//      Serial.write(buffer[17]);   // M
-//      Serial.write(buffer[18]);   // .
-//      Serial.write(buffer[19]);  // fM
-//      Serial.write(buffer[20]);  // fM
-//      Serial.write(buffer[21]);  // fM
-//      Serial.write(buffer[22]);  // fM
-//      Serial.print(" ");
-//      Serial.write(buffer[37]);   // E or W
-//      Serial.print(" ");
-//      Serial.write(buffer[26]);   // 000 to 180
-//      Serial.write(buffer[27]);
-//      Serial.write(buffer[28]);
-//      Serial.print(" ");
-//      Serial.write(buffer[29]);   // M
-//      Serial.write(buffer[30]);   // M
-//      Serial.write(buffer[31]);   // .
-//      Serial.write(buffer[32]);  // fM
-//      Serial.write(buffer[33]);  // fM
-//      Serial.write(buffer[34]);  // fM
-//      Serial.write(buffer[35]);  // fM
-//
-//      Serial.print(", Sats:");
-//      Serial.write(buffer[41]);
-//      Serial.write(buffer[42]);
-//
-//      Serial.print(", DOP: ");
-//
-//      Serial.write(buffer[44]);
-//      Serial.write(buffer[45]);
-//      Serial.write(buffer[46]);
-//      Serial.write(buffer[47]);
-//      Serial.write(buffer[48]);
-//      Serial.print(", Alt: ");
-//      Serial.write(buffer[50]);
-//      Serial.write(buffer[51]);
-//      Serial.write(buffer[52]);
-//      Serial.write(buffer[53]);
-//      Serial.write(buffer[54]);
-//      Serial.write(buffer[55]);
-//      Serial.write(buffer[56]);
-//      Serial.write(buffer[57]);
-//      Serial.println();
+      //      Serial.print("GPGGA: ");
+      //      Serial.write(buffer[24]);     // N or S
+      //      Serial.print(" ");
+      //      Serial.write(buffer[14]);     // 00 to 90
+      //      Serial.write(buffer[15]);
+      //      Serial.print(" ");
+      //      Serial.write(buffer[16]);   // M
+      //      Serial.write(buffer[17]);   // M
+      //      Serial.write(buffer[18]);   // .
+      //      Serial.write(buffer[19]);  // fM
+      //      Serial.write(buffer[20]);  // fM
+      //      Serial.write(buffer[21]);  // fM
+      //      Serial.write(buffer[22]);  // fM
+      //      Serial.print(" ");
+      //      Serial.write(buffer[37]);   // E or W
+      //      Serial.print(" ");
+      //      Serial.write(buffer[26]);   // 000 to 180
+      //      Serial.write(buffer[27]);
+      //      Serial.write(buffer[28]);
+      //      Serial.print(" ");
+      //      Serial.write(buffer[29]);   // M
+      //      Serial.write(buffer[30]);   // M
+      //      Serial.write(buffer[31]);   // .
+      //      Serial.write(buffer[32]);  // fM
+      //      Serial.write(buffer[33]);  // fM
+      //      Serial.write(buffer[34]);  // fM
+      //      Serial.write(buffer[35]);  // fM
+      //
+      //      Serial.print(", Sats:");
+      //      Serial.write(buffer[41]);
+      //      Serial.write(buffer[42]);
+      //
+      //      Serial.print(", DOP: ");
+      //
+      //      Serial.write(buffer[44]);
+      //      Serial.write(buffer[45]);
+      //      Serial.write(buffer[46]);
+      //      Serial.write(buffer[47]);
+      //      Serial.write(buffer[48]);
+      //      Serial.print(", Alt: ");
+      //      Serial.write(buffer[50]);
+      //      Serial.write(buffer[51]);
+      //      Serial.write(buffer[52]);
+      //      Serial.write(buffer[53]);
+      //      Serial.write(buffer[54]);
+      //      Serial.write(buffer[55]);
+      //      Serial.write(buffer[56]);
+      //      Serial.write(buffer[57]);
+      //      Serial.println();
 
       String gpsPosition = "";
       gpsPosition += (char)buffer[24];  // N or S
@@ -251,7 +251,7 @@ void process() {
       dCurrentPosition = true;
 
       // Calculate Locator...
-      
+
       int latDegrees = (int)((char)gpsPosition[1] - '0') * 10;
       latDegrees += (int)((char)gpsPosition[2] - '0');
 
@@ -263,26 +263,26 @@ void process() {
       latFracMins += (int)((char)gpsPosition[9] - '0') * 10;
       latFracMins += (int)((char)gpsPosition[10] - '0');
 
-      double latitude = (double)latDegrees + ((double)latMins)/60.0d + ((double)latFracMins)/600000.0d;
+      double latitude = (double)latDegrees + ((double)latMins) / 60.0d + ((double)latFracMins) / 600000.0d;
       if ((char)gpsPosition[0] == 'S') latitude = -latitude;
 
       int longDegrees = (int)((char)gpsPosition[14] - '0') * 100;
-      longDegrees += (int)((char)gpsPosition[15] - '0')*10;
+      longDegrees += (int)((char)gpsPosition[15] - '0') * 10;
       longDegrees += (int)((char)gpsPosition[16] - '0');
 
       int longMins =  (int)((char)gpsPosition[18] - '0') * 10;
       longMins += (int)((char)gpsPosition[19] - '0');
 
-      int longFracMins =  (int)((char)gpsPosition[21]- '0') * 1000;
+      int longFracMins =  (int)((char)gpsPosition[21] - '0') * 1000;
       longFracMins += (int)((char)gpsPosition[22] - '0') * 100;
       longFracMins += (int)((char)gpsPosition[23] - '0') * 10;
       longFracMins += (int)((char)gpsPosition[24] - '0');
 
-      double longitude = (double)longDegrees + ((double)longMins)/60.0d + ((double)longFracMins)/600000.0d;
+      double longitude = (double)longDegrees + ((double)longMins) / 60.0d + ((double)longFracMins) / 600000.0d;
       if ((char)gpsPosition[13] == 'W') longitude = -longitude;
 
       calcLocator(newLocator, latitude, longitude);
-      dLocator=true;
+      dLocator = true;
 
       String gpsAltitude = "Alt: ";
       gpsAltitude += (char)buffer[50];
@@ -306,49 +306,49 @@ void process() {
 
     if (messageType == GPGSA) {
 
-//      Serial.print("GPGSA: ");
-//      switch (buffer[7]) {
-//        case 'M' : Serial.print("2D-only Mode"); break;
-//        case 'A' : Serial.print("2D/3D Autoswitch Mode"); break;
-//      }
-//      Serial.print(" ");
-//      switch (buffer[9]) {
-//        case '1' : Serial.print("No Fix"); break;
-//        case '2' : Serial.print("2D Fix"); break;
-//        case '3' : Serial.print("3D Fix"); break;
-//      }
-//      Serial.print(", SVN: ");
-//      int offset = 11;
-//      for (int i = 0; i < 12; i++) {
-//        if (buffer[offset] != ',') {
-//          Serial.write(buffer[offset]);
-//          Serial.write(buffer[offset + 1]);
-//          Serial.print(" ");
-//          offset += 2;
-//        }
-//        offset++;
-//      }
-//      Serial.print(", PDOP: ");
-//      Serial.write(buffer[offset++]);
-//      Serial.write(buffer[offset++]);
-//      Serial.write(buffer[offset++]);
-//      Serial.write(buffer[offset++]);
-//      Serial.write(buffer[offset++]);
-//      offset++;  // Skip Comma
-//      Serial.print(", HDOP: ");
-//      Serial.write(buffer[offset++]);
-//      Serial.write(buffer[offset++]);
-//      Serial.write(buffer[offset++]);
-//      Serial.write(buffer[offset++]);
-//      Serial.write(buffer[offset++]);
-//      offset++;  // Skip Comma
-//      Serial.print(", VDOP: ");
-//      Serial.write(buffer[offset++]);
-//      Serial.write(buffer[offset++]);
-//      Serial.write(buffer[offset++]);
-//      Serial.write(buffer[offset++]);
-//      Serial.write(buffer[offset++]);
-//      Serial.println();
+      //      Serial.print("GPGSA: ");
+      //      switch (buffer[7]) {
+      //        case 'M' : Serial.print("2D-only Mode"); break;
+      //        case 'A' : Serial.print("2D/3D Autoswitch Mode"); break;
+      //      }
+      //      Serial.print(" ");
+      //      switch (buffer[9]) {
+      //        case '1' : Serial.print("No Fix"); break;
+      //        case '2' : Serial.print("2D Fix"); break;
+      //        case '3' : Serial.print("3D Fix"); break;
+      //      }
+      //      Serial.print(", SVN: ");
+      //      int offset = 11;
+      //      for (int i = 0; i < 12; i++) {
+      //        if (buffer[offset] != ',') {
+      //          Serial.write(buffer[offset]);
+      //          Serial.write(buffer[offset + 1]);
+      //          Serial.print(" ");
+      //          offset += 2;
+      //        }
+      //        offset++;
+      //      }
+      //      Serial.print(", PDOP: ");
+      //      Serial.write(buffer[offset++]);
+      //      Serial.write(buffer[offset++]);
+      //      Serial.write(buffer[offset++]);
+      //      Serial.write(buffer[offset++]);
+      //      Serial.write(buffer[offset++]);
+      //      offset++;  // Skip Comma
+      //      Serial.print(", HDOP: ");
+      //      Serial.write(buffer[offset++]);
+      //      Serial.write(buffer[offset++]);
+      //      Serial.write(buffer[offset++]);
+      //      Serial.write(buffer[offset++]);
+      //      Serial.write(buffer[offset++]);
+      //      offset++;  // Skip Comma
+      //      Serial.print(", VDOP: ");
+      //      Serial.write(buffer[offset++]);
+      //      Serial.write(buffer[offset++]);
+      //      Serial.write(buffer[offset++]);
+      //      Serial.write(buffer[offset++]);
+      //      Serial.write(buffer[offset++]);
+      //      Serial.println();
     }
 
     //           1         2         3         4         5
@@ -357,37 +357,68 @@ void process() {
 
     if (messageType == GPtps) {
 
-//      Serial.write(buffer[16]);   // D
-//      Serial.write(buffer[17]);   // D
-//      Serial.print("/");
-//      Serial.write(buffer[14]);   // M
-//      Serial.write(buffer[15]);   // M
-//      Serial.print("/20");
-//      Serial.write(buffer[12]);   // Y
-//      Serial.write(buffer[13]);   // Y
-//      Serial.print(" ");
-//      Serial.write(buffer[18]);   // D
-//      Serial.write(buffer[19]);   // D
-//      Serial.print(":");
-//      Serial.write(buffer[20]);   // D
-//      Serial.write(buffer[21]);   // D
-//      Serial.print(":");
-//      Serial.write(buffer[22]);   // D
-//      Serial.write(buffer[23]);   // D
-//      Serial.print(" ");
-//      switch (buffer[25]) {
-//        case '1' : Serial.print("RTC"); break;
-//        case '2' : Serial.print("GPS"); break;
-//        case '3' : Serial.print("UTC"); break;
-//      }
-//      Serial.print(" ");
-//
-//      switch (buffer[29]) {
-//        case '1' : Serial.print("Estimated OPM"); break;
-//        case '2' : Serial.print("Fixed OPM"); break;
-//      }
-//      Serial.println();
+      //      Serial.write(buffer[16]);   // D
+      //      Serial.write(buffer[17]);   // D
+      //      Serial.print("/");
+      //      Serial.write(buffer[14]);   // M
+      //      Serial.write(buffer[15]);   // M
+      //      Serial.print("/20");
+      //      Serial.write(buffer[12]);   // Y
+      //      Serial.write(buffer[13]);   // Y
+      //      Serial.print(" ");
+      //      Serial.write(buffer[18]);   // D
+      //      Serial.write(buffer[19]);   // D
+      //      Serial.print(":");
+      //      Serial.write(buffer[20]);   // D
+      //      Serial.write(buffer[21]);   // D
+      //      Serial.print(":");
+      //      Serial.write(buffer[22]);   // D
+      //      Serial.write(buffer[23]);   // D
+      //      Serial.print(" ");
+      //      switch (buffer[25]) {
+      //        case '1' : Serial.print("RTC"); break;
+      //        case '2' : Serial.print("GPS"); break;
+      //        case '3' : Serial.print("UTC"); break;
+      //      }
+      //      Serial.print(" ");
+      //
+      //      switch (buffer[29]) {
+      //        case '1' : Serial.print("Estimated OPM"); break;
+      //        case '2' : Serial.print("Fixed OPM"); break;
+      //      }
+      //      Serial.println();
 
+      if (buffer[25] == '3') {
+        String fakeMessage = "$GPRMC,";
+        fakeMessage += (char)buffer[18];
+        fakeMessage += (char)buffer[19];
+        fakeMessage += (char)buffer[20];
+        fakeMessage += (char)buffer[21];
+        fakeMessage += (char)buffer[22];
+        fakeMessage += (char)buffer[23];
+        fakeMessage += ",A,4916.45,N,12311.12,W,000.5,054.7,";
+        fakeMessage += (char)buffer[16];
+        fakeMessage += (char)buffer[17];
+        fakeMessage += (char)buffer[14];
+        fakeMessage += (char)buffer[15];
+//        fakeMessage += "20";
+        fakeMessage += (char)buffer[12];
+        fakeMessage += (char)buffer[13];
+        fakeMessage += ",020.3,E*";
+
+        Serial1.print(fakeMessage);
+
+        // Calculate Checksum....
+        // Skip initial $ and last *
+        unsigned char sum=0;
+        for (int i=1; i<fakeMessage.length()-1; i++) {
+          sum ^= fakeMessage.charAt(i);
+        }
+
+        if (sum<16) Serial1.print("0");
+        Serial1.println(sum, HEX);
+      }
+      
       String gpsDate = "";
       gpsDate += (char)buffer[16];
       gpsDate += (char)buffer[17];
