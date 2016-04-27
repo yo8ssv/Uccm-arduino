@@ -396,7 +396,7 @@ void process() {
         fakeMessage += (char)buffer[21];
         fakeMessage += (char)buffer[22];
         fakeMessage += (char)buffer[23];
-        fakeMessage += ",A,4916.45,N,12311.12,W,000.5,054.7,";
+        fakeMessage += ",A,0.0,N,0.0,W,0.0,0.0,";
         fakeMessage += (char)buffer[16];
         fakeMessage += (char)buffer[17];
         fakeMessage += (char)buffer[14];
@@ -404,7 +404,7 @@ void process() {
 //        fakeMessage += "20";
         fakeMessage += (char)buffer[12];
         fakeMessage += (char)buffer[13];
-        fakeMessage += ",020.3,E*";
+        fakeMessage += ",0.0,E*";
 
         Serial1.print(fakeMessage);
 
