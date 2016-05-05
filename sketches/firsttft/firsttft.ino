@@ -433,7 +433,26 @@ void relaySerial() {
 
 int touchCounter = 0;
 
+void transferLEDs() {
+
+  digitalWrite(49,1-digitalRead(66)); 
+  digitalWrite(48,1-digitalRead(67));
+  
+  digitalWrite(47,1-digitalRead(64));
+  digitalWrite(46,1-digitalRead(65));
+
+  digitalWrite(45,1-digitalRead(63));
+  digitalWrite(44,0);
+
+  digitalWrite(43,0);
+  digitalWrite(42,1-digitalRead(62));            // BOTTOM
+
+}
+
 void loop(void) {
+
+  // Move this into a ISR sometime
+  transferLEDs();
 
   // Send to and from Serial and UCCM
   relaySerial();
